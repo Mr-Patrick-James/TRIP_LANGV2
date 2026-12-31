@@ -183,14 +183,14 @@ function VinylRecord({ spinning }: { spinning: boolean }) {
       ))}
       <div className="absolute inset-[30%] rounded-full bg-[#D32F2F] border-2 border-[#0D0D0D] flex flex-col items-center justify-center">
         <span
-          className="text-white italic text-[9px] leading-tight text-center px-1"
+          className="text-white text-[6px] sm:text-[9px] italic leading-tight text-center px-1"
           style={{ fontFamily: "var(--font-cormorant)" }}
         >
           KATY
           <br />
           PERRY
         </span>
-        <div className="w-2 h-2 rounded-full bg-[#0D0D0D] mt-1" />
+        <div className="w-1 h-1 sm:w-2 sm:h-2 rounded-full bg-[#0D0D0D] mt-0.5 sm:mt-1" />
       </div>
     </div>
   );
@@ -401,7 +401,7 @@ export default function MusicSlide() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3"
+          className="mb-3 sm:mb-6 flex items-center gap-2 sm:gap-3"
         >
           <span
             className="text-[10px] font-sans font-black tracking-[0.3em] uppercase"
@@ -432,7 +432,7 @@ export default function MusicSlide() {
         </motion.div>
 
         {/* Lyrics strip for phones / tablets */}
-        <div className="xl:hidden mb-4">
+        <div className="xl:hidden mb-3 sm:mb-4">
           <LyricMobile currentTime={currentTime} lightning={lightning} />
         </div>
 
@@ -454,7 +454,7 @@ export default function MusicSlide() {
 
             {/* LEFT — Vinyl */}
             <div
-              className="relative p-6 sm:p-10 md:p-6 lg:p-10 flex flex-col justify-between min-h-[260px] sm:min-h-[400px]"
+              className="relative p-3 sm:p-10 md:p-6 lg:p-10 flex flex-row sm:flex-col items-center sm:justify-between gap-3 sm:gap-0 min-h-0 sm:min-h-[400px]"
               style={{ background: "rgba(13,13,13,0.9)" }}
             >
               <div className="relative z-10">
@@ -465,10 +465,10 @@ export default function MusicSlide() {
                   {SONG.genre}
                 </span>
               </div>
-              <div className="relative z-10 w-36 sm:w-48 mx-auto my-4 sm:my-6">
+              <div className="relative z-10 w-16 sm:w-48 mx-0 sm:mx-auto my-0 sm:my-6 order-first sm:order-none shrink-0">
                 <VinylRecord spinning={playing} />
               </div>
-              <div className="relative z-10 flex flex-wrap gap-2">
+              <div className="relative z-10 hidden sm:flex flex-wrap gap-2">
                 {SONG.tags.map((tag) => (
                   <span
                     key={tag}
@@ -484,13 +484,13 @@ export default function MusicSlide() {
               </div>
 
               {/* Day/night label */}
-              <div className="absolute top-3 right-3 text-[9px] font-sans font-black tracking-widest uppercase" style={{ color: textMuted }}>
+              <div className="absolute top-2 right-3 sm:top-3 sm:right-3 text-[8px] sm:text-[9px] font-sans font-black tracking-widest uppercase" style={{ color: textMuted }}>
                 {isNight ? "🌙 night" : "☀️ day"}
               </div>
             </div>
 
             {/* RIGHT — Controls */}
-            <div className="p-5 sm:p-8 md:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+            <div className="p-4 sm:p-8 md:p-6 lg:p-8 flex flex-col justify-between gap-3 sm:gap-6">
 
               {/* Song info */}
               <div>
@@ -498,7 +498,7 @@ export default function MusicSlide() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2 }}
-                  className="text-[10px] font-sans font-black tracking-[0.3em] uppercase mb-2"
+                  className="text-[10px] font-sans font-black tracking-[0.3em] uppercase mb-1.5 sm:mb-2"
                   style={{ color: accentColor }}
                 >
                   {SONG.artist} · {SONG.year}
@@ -507,7 +507,7 @@ export default function MusicSlide() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3, duration: 0.5 }}
-                  className="text-4xl sm:text-5xl font-light italic leading-none tracking-tight"
+                  className="text-3xl sm:text-5xl font-light italic leading-none tracking-tight"
                   style={{ fontFamily: "var(--font-cormorant)", color: textPrimary }}
                 >
                   The One That
@@ -518,7 +518,7 @@ export default function MusicSlide() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
-                  className="mt-3 text-xs font-sans font-semibold tracking-widest uppercase"
+                  className="mt-2 sm:mt-3 text-[11px] sm:text-xs font-sans font-semibold tracking-widest uppercase"
                   style={{ color: textMuted }}
                 >
                   {SONG.album}
@@ -526,7 +526,7 @@ export default function MusicSlide() {
               </div>
 
               {/* Mood meters */}
-              <div className="space-y-2">
+              <div className="hidden sm:block space-y-2">
                 {[
                   { label: "Nostalgia", value: 95 },
                   { label: "Romance",   value: 88 },
@@ -675,10 +675,10 @@ export default function MusicSlide() {
 
           {/* Footer */}
           <div
-            className="border-t-2 px-4 sm:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2"
+            className="border-t-2 px-4 sm:px-8 py-1.5 sm:py-3 flex items-center justify-center sm:justify-between gap-2"
             style={{ borderColor: cardBorder, background: footerBg }}
           >
-            <span className="text-[8px] sm:text-[9px] font-sans font-black tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase text-center sm:text-left">
+            <span className="hidden sm:inline text-[8px] sm:text-[9px] font-sans font-black tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase">
               Teenage Dream · 2010 · Capitol Records
             </span>
             <div className="flex gap-3">
@@ -701,7 +701,7 @@ export default function MusicSlide() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="mt-5 sm:mt-6 text-center text-[9px] sm:text-[10px] font-sans font-black tracking-[0.22em] sm:tracking-[0.4em] uppercase px-2"
+          className="hidden sm:block mt-5 sm:mt-6 text-center text-[9px] sm:text-[10px] font-sans font-black tracking-[0.22em] sm:tracking-[0.4em] uppercase px-2"
           style={{ color: isNight ? "rgba(255,255,255,0.15)" : "rgba(13,13,13,0.2)" }}
         >
           Built with Next.js 16 · React 19 · Tailwind v4 · Framer Motion

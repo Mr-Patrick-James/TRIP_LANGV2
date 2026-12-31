@@ -231,7 +231,7 @@ export function LyricMobile({
   }
 
   return (
-    <div className="w-full flex justify-center" style={{ minHeight: "96px" }}>
+    <div className="w-full flex justify-center" style={{ minHeight: "72px" }}>
       <div className="w-full max-w-[460px]">
         <AnimatePresence mode="popLayout" initial={false}>
           {idx >= 0 && (() => {
