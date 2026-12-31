@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import "./globals.css";
 
@@ -18,6 +18,13 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "TRIP LANG — Premium Neo-Brutalist Experience",
   description: "A premium neo-brutalist web experience built with Next.js 16, React 19, Tailwind CSS v4, and Framer Motion 12.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0D0D0D",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

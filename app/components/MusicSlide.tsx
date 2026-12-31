@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Heart, Volume2, Volume1, VolumeX } from "lucide-react";
 import { MountainScene } from "./MountainScene";
 import { Rain3D } from "./Rain3D";
-import { LyricSlider } from "./LyricSlider";
+import { LyricSlider, LyricMobile } from "./LyricSlider";
 
 const SONG = {
   title: "The One That Got Away",
@@ -29,13 +29,13 @@ const WaveformBars = memo(function WaveformBars({ playing, lightning }: { playin
   const barColor = lightning ? "#ffffff" : "#D32F2F";
   const glow = lightning ? "0 0 6px 2px rgba(255,255,255,0.8)" : "none";
   return (
-    <div className="flex items-end gap-[2px] h-10">
+    <div className="flex items-end gap-[2px] h-8 sm:h-10 shrink-0">
       {Array.from({ length: 32 }, (_, i) => {
         const peak = 0.3 + Math.abs(Math.sin(i * 0.58)) * 0.55 + ((i * 7) % 5) * 0.03;
         return (
           <motion.div
             key={i}
-            className="w-[3px] h-10 rounded-sm"
+            className={`w-[3px] h-8 sm:h-10 rounded-sm ${i >= 18 ? "hidden sm:block" : ""}`}
             style={{ background: barColor, boxShadow: glow, transformOrigin: "bottom" }}
             animate={
               playing
@@ -118,7 +118,6 @@ function ProgressBar({
   return (
     <div className="w-full space-y-1 select-none">
       <div
-        ref={barRef}
         role="slider"
         tabIndex={0}
         aria-label="Seek"
@@ -130,23 +129,28 @@ function ProgressBar({
         onPointerUp={handlePointerUp}
         onPointerCancel={() => setScrub(null)}
         onKeyDown={handleKeyDown}
-        className="relative h-2 cursor-pointer group touch-none outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-        style={{ background: trackBg, border: "1px solid #0D0D0D" }}
+        className="relative py-2 -my-2 cursor-pointer group touch-none outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
       >
         <div
-          className="absolute left-0 top-0 h-full"
-          style={{ width: `${shown * 100}%`, background: accent, boxShadow: `0 0 10px ${accent}66` }}
-        />
-        <div
-          className="absolute top-1/2 w-3 h-3 border-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-          style={{
-            left: `calc(${shown * 100}% - 6px)`,
-            transform: `translateY(-50%) scale(${scrub !== null ? 1.3 : 1})`,
-            background: "#FFD54F",
-            borderColor: "#0D0D0D",
-            opacity: scrub !== null ? 1 : undefined,
-          }}
-        />
+          ref={barRef}
+          className="relative h-2"
+          style={{ background: trackBg, border: "1px solid #0D0D0D" }}
+        >
+          <div
+            className="absolute left-0 top-0 h-full"
+            style={{ width: `${shown * 100}%`, background: accent, boxShadow: `0 0 10px ${accent}66` }}
+          />
+          <div
+            className="absolute top-1/2 w-3 h-3 border-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+            style={{
+              left: `calc(${shown * 100}% - 6px)`,
+              transform: `translateY(-50%) scale(${scrub !== null ? 1.3 : 1})`,
+              background: "#FFD54F",
+              borderColor: "#0D0D0D",
+              opacity: scrub !== null ? 1 : undefined,
+            }}
+          />
+        </div>
       </div>
       <div
         className="flex justify-between text-[10px] font-mono font-bold tracking-widest"
@@ -240,7 +244,7 @@ export default function MusicSlide() {
     if (!iframeContainerRef.current) return;
     playerRef.current = new window.YT.Player(iframeContainerRef.current, {
       videoId: SONG.youtubeId,
-      playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, showinfo: 0, iv_load_policy: 3 },
+      playerVars: { autoplay: 0, controls: 0, modestbranding: 1, rel: 0, showinfo: 0, iv_load_policy: 3, playsinline: 1 },
       events: {
         onReady: () => {
           const p = playerRef.current;
@@ -354,7 +358,7 @@ export default function MusicSlide() {
   const footerBg     = "#0D0D0D";
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-4 py-20 overflow-hidden">
+    <section className="relative min-h-dvh flex items-center justify-center pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:py-20 overflow-hidden">
 
       {/* Hidden YouTube iframe */}
       <div ref={iframeContainerRef} className="fixed -top-[9999px] -left-[9999px] w-px h-px opacity-0 pointer-events-none" aria-hidden="true" />
@@ -375,13 +379,13 @@ export default function MusicSlide() {
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[1400px] px-6">
+      <div className="relative z-10 w-full max-w-[1400px] sm:px-6">
 
-        {/* 3-column layout: left lyrics | card | right lyrics */}
-        <div className="grid grid-cols-[220px_1fr_220px] xl:grid-cols-[280px_1fr_280px] gap-8 items-center">
+        {/* 3-column layout on desktop: left lyrics | card | right lyrics. Single column on mobile. */}
+        <div className="grid grid-cols-1 xl:grid-cols-[220px_1fr_220px] 2xl:grid-cols-[280px_1fr_280px] gap-8 items-center">
 
           {/* LEFT lyrics column */}
-          <div className="hidden lg:block w-full">
+          <div className="hidden xl:block w-full">
             <LyricSlider
               side="left"
               currentTime={currentTime}
@@ -390,14 +394,14 @@ export default function MusicSlide() {
           </div>
 
           {/* CENTER — header + card */}
-          <div className="col-span-3 lg:col-span-1 flex flex-col min-w-0">
+          <div className="col-span-1 flex flex-col min-w-0">
 
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-6 flex items-center gap-3"
+          className="mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3"
         >
           <span
             className="text-[10px] font-sans font-black tracking-[0.3em] uppercase"
@@ -427,6 +431,11 @@ export default function MusicSlide() {
           <WaveformBars playing={playing} lightning={lightning} />
         </motion.div>
 
+        {/* Lyrics strip for phones / tablets */}
+        <div className="xl:hidden mb-4">
+          <LyricMobile currentTime={currentTime} lightning={lightning} />
+        </div>
+
         {/* Main card */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -445,7 +454,7 @@ export default function MusicSlide() {
 
             {/* LEFT — Vinyl */}
             <div
-              className="relative p-10 flex flex-col justify-between min-h-[400px]"
+              className="relative p-6 sm:p-10 md:p-6 lg:p-10 flex flex-col justify-between min-h-[260px] sm:min-h-[400px]"
               style={{ background: "rgba(13,13,13,0.9)" }}
             >
               <div className="relative z-10">
@@ -456,7 +465,7 @@ export default function MusicSlide() {
                   {SONG.genre}
                 </span>
               </div>
-              <div className="relative z-10 w-48 mx-auto my-6">
+              <div className="relative z-10 w-36 sm:w-48 mx-auto my-4 sm:my-6">
                 <VinylRecord spinning={playing} />
               </div>
               <div className="relative z-10 flex flex-wrap gap-2">
@@ -481,7 +490,7 @@ export default function MusicSlide() {
             </div>
 
             {/* RIGHT — Controls */}
-            <div className="p-8 flex flex-col justify-between gap-6">
+            <div className="p-5 sm:p-8 md:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6">
 
               {/* Song info */}
               <div>
@@ -498,7 +507,7 @@ export default function MusicSlide() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3, duration: 0.5 }}
-                  className="text-5xl font-light italic leading-none tracking-tight"
+                  className="text-4xl sm:text-5xl font-light italic leading-none tracking-tight"
                   style={{ fontFamily: "var(--font-cormorant)", color: textPrimary }}
                 >
                   The One That
@@ -523,9 +532,9 @@ export default function MusicSlide() {
                   { label: "Romance",   value: 88 },
                   { label: "Energy",    value: 62 },
                 ].map(({ label, value }) => (
-                  <div key={label} className="flex items-center gap-3">
+                  <div key={label} className="flex items-center gap-2 sm:gap-3">
                     <span
-                      className="text-[9px] font-sans font-black tracking-widest uppercase w-24 shrink-0"
+                      className="text-[8px] sm:text-[9px] font-sans font-black tracking-widest uppercase w-20 sm:w-24 shrink-0"
                       style={{ color: textMuted }}
                     >
                       {label}
@@ -559,13 +568,13 @@ export default function MusicSlide() {
               <ProgressBar currentTime={currentTime} duration={duration} onSeek={handleSeek} />
 
               {/* Controls */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-3 sm:gap-x-2">
 
                 {/* Like */}
                 <motion.button
                   onClick={() => setLiked((l) => !l)}
                   whileTap={{ scale: 0.85 }}
-                  className="w-10 h-10 flex items-center justify-center transition-colors"
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors shrink-0"
                   style={{ border: `2px solid ${cardBorder}`, background: liked ? "#FFD54F" : btnBg, color: textPrimary }}
                   aria-label="Like"
                 >
@@ -587,7 +596,7 @@ export default function MusicSlide() {
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={handleRestart}
-                  className="w-10 h-10 flex items-center justify-center transition-colors"
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors shrink-0"
                   style={{ border: `2px solid ${cardBorder}`, background: btnBg, color: textPrimary }}
                   aria-label="Restart"
                 >
@@ -603,7 +612,7 @@ export default function MusicSlide() {
                   whileTap={{ scale: 0.93 }}
                   whileHover={{ y: -2 }}
                   disabled={!ready}
-                  className="w-16 h-16 flex items-center justify-center disabled:opacity-40 disabled:cursor-wait"
+                  className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center disabled:opacity-40 disabled:cursor-wait shrink-0"
                   style={{
                     background: playBg,
                     border: `2px solid ${cardBorder}`,
@@ -628,7 +637,7 @@ export default function MusicSlide() {
                 <motion.button
                   whileTap={{ scale: 0.9 }}
                   onClick={() => handleSeek(0.99)}
-                  className="w-10 h-10 flex items-center justify-center transition-colors"
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-colors shrink-0"
                   style={{ border: `2px solid ${cardBorder}`, background: btnBg, color: textPrimary }}
                   aria-label="Skip"
                 >
@@ -638,7 +647,7 @@ export default function MusicSlide() {
                 </motion.button>
 
                 {/* Volume */}
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   {volume === 0 ? (
                     <VolumeX size={14} style={{ color: textPrimary }} />
                   ) : volume < 50 ? (
@@ -649,7 +658,7 @@ export default function MusicSlide() {
                   <input
                     type="range" min={0} max={100} step={1} value={volume}
                     onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                    className="w-16 cursor-pointer"
+                    className="w-10 sm:w-14 lg:w-16 xl:w-10 2xl:w-16 cursor-pointer"
                     style={{ accentColor: accentColor }}
                     aria-label="Volume"
                   />
@@ -666,17 +675,17 @@ export default function MusicSlide() {
 
           {/* Footer */}
           <div
-            className="border-t-2 px-8 py-3 flex items-center justify-between"
+            className="border-t-2 px-4 sm:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2"
             style={{ borderColor: cardBorder, background: footerBg }}
           >
-            <span className="text-[9px] font-sans font-black tracking-[0.3em] text-white/30 uppercase">
+            <span className="text-[8px] sm:text-[9px] font-sans font-black tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase text-center sm:text-left">
               Teenage Dream · 2010 · Capitol Records
             </span>
             <div className="flex gap-3">
               {["SHARE", "QUEUE", "LYRICS"].map((action) => (
                 <button
                   key={action}
-                  className="text-[9px] font-sans font-black tracking-[0.2em] text-white/30 uppercase transition-colors"
+                  className="text-[9px] font-sans font-black tracking-[0.2em] text-white/30 uppercase transition-colors py-1 px-1"
                   style={{ color: "rgba(255,255,255,0.3)" }}
                   onMouseEnter={(e) => (e.currentTarget.style.color = "#FFD54F")}
                   onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.3)")}
@@ -692,7 +701,7 @@ export default function MusicSlide() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="mt-6 text-center text-[10px] font-sans font-black tracking-[0.4em] uppercase"
+          className="mt-5 sm:mt-6 text-center text-[9px] sm:text-[10px] font-sans font-black tracking-[0.22em] sm:tracking-[0.4em] uppercase px-2"
           style={{ color: isNight ? "rgba(255,255,255,0.15)" : "rgba(13,13,13,0.2)" }}
         >
           Built with Next.js 16 · React 19 · Tailwind v4 · Framer Motion
@@ -701,7 +710,7 @@ export default function MusicSlide() {
           </div>{/* end center column */}
 
           {/* RIGHT lyrics column */}
-          <div className="hidden lg:block w-full">
+          <div className="hidden xl:block w-full">
             <LyricSlider
               side="right"
               currentTime={currentTime}

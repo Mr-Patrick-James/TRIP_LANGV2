@@ -333,9 +333,12 @@ export const MountainScene = memo(function MountainScene({
     );
 
     // ── Resize ───────────────────────────────────────────────────────
+    // Cap pixel ratio so high-DPR phones don't render a huge canvas every frame
+    const dprCap = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
     const resize = () => {
-      canvas.width  = canvas.offsetWidth  * window.devicePixelRatio;
-      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+      const d = dprCap();
+      canvas.width  = Math.round(canvas.offsetWidth  * d);
+      canvas.height = Math.round(canvas.offsetHeight * d);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -365,7 +368,7 @@ export const MountainScene = memo(function MountainScene({
 
       const W = canvas.width;
       const H = canvas.height;
-      const dpr = window.devicePixelRatio;
+      const dpr = dprCap();
 
       ctx.clearRect(0, 0, W, H);
 

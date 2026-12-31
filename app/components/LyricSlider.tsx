@@ -20,12 +20,14 @@ function LyricPill({
   progress,
   currentTime,
   lightning,
+  centered = false,
 }: {
   line:        LyricLine;
   active:      boolean;
   progress:    number; // 0..1 through the line
   currentTime: number;
   lightning:   boolean;
+  centered?:   boolean;
 }) {
   const isLeft = line.side === "left";
 
@@ -63,7 +65,7 @@ function LyricPill({
       exit={{ opacity: 0, y: -22, scale: 0.95, filter: "blur(5px)" }}
       transition={{ duration: active ? 0.65 : 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="w-full"
-      style={{ textAlign: isLeft ? "right" : "left" }}
+      style={{ textAlign: centered ? "center" : isLeft ? "right" : "left" }}
     >
       <div
         className="relative w-full overflow-hidden"
@@ -71,7 +73,7 @@ function LyricPill({
           background:           pillBg,
           border:               `1px solid ${pillBorder}`,
           borderRadius:         "3px",
-          padding:              "12px 20px 14px",
+          padding:              "clamp(10px, 1.2vw, 12px) clamp(14px, 1.6vw, 20px) clamp(11px, 1.4vw, 14px)",
           backdropFilter:       "blur(18px)",
           WebkitBackdropFilter: "blur(18px)",
           boxShadow:            glowShadow,
@@ -81,7 +83,7 @@ function LyricPill({
         <span
           style={{
             fontFamily:    "var(--font-cormorant)",
-            fontSize:      "clamp(1.55rem, 2.3vw, 2.15rem)",
+            fontSize:      "clamp(1.15rem, 1.8vw + 0.7rem, 2.15rem)",
             fontWeight:    300,
             fontStyle:     "italic",
             color:         textCol,
@@ -92,6 +94,7 @@ function LyricPill({
             lineHeight:    1.25,
             transition:    "color 0.1s, text-shadow 0.1s",
             wordBreak:     "break-word",
+            overflowWrap:  "anywhere",
           }}
         >
           {typed}
@@ -210,5 +213,47 @@ export function LyricSlider({
       currentTime={currentTime}
       lightning={lightning}
     />
+  );
+}
+
+// Single centered line for phones / narrow screens
+export function LyricMobile({
+  currentTime,
+  lightning,
+}: {
+  currentTime: number;
+  lightning:   boolean;
+}) {
+  let idx = -1;
+  for (let i = 0; i < LYRIC_LINES.length; i++) {
+    if (currentTime >= LYRIC_LINES[i].start) idx = i;
+    else break;
+  }
+
+  return (
+    <div className="w-full flex justify-center" style={{ minHeight: "96px" }}>
+      <div className="w-full max-w-[460px]">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {idx >= 0 && (() => {
+            const line = LYRIC_LINES[idx];
+            const active = currentTime < line.end;
+            const progress = active
+              ? clamp01((currentTime - line.start) / (line.end - line.start))
+              : 1;
+            return (
+              <LyricPill
+                key={line.id}
+                line={line}
+                active={active}
+                progress={progress}
+                currentTime={currentTime}
+                lightning={lightning}
+                centered
+              />
+            );
+          })()}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }

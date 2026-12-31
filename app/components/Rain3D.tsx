@@ -14,8 +14,9 @@ export const Rain3D = memo(function Rain3D() {
     if (!el) return;
 
     // ── Renderer — transparent background so canvas shows through ──
+    const isMobile = window.innerWidth < 768;
     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.setClearColor(0x000000, 0); // fully transparent
     el.appendChild(renderer.domElement);
@@ -51,7 +52,7 @@ export const Rain3D = memo(function Rain3D() {
     const WIND_X = 0.012; // subtle horizontal wind
 
     LAYERS.forEach((def) => {
-      const N    = def.count;
+      const N    = isMobile ? Math.round(def.count * 0.45) : def.count;
       const drops = new Float32Array(N * 5); // x y z vx vy
       const r    = () => Math.random();
 
@@ -86,7 +87,7 @@ export const Rain3D = memo(function Rain3D() {
     });
 
     // ── Splash sprites on ground ───────────────────────────────────
-    const SPLASH_N = 200;
+    const SPLASH_N = isMobile ? 90 : 200;
     const splashData = Array.from({ length: SPLASH_N }, () => ({
       x:    (Math.random() - 0.5) * 70,
       z:    (Math.random() - 0.5) * 40 - 5,
