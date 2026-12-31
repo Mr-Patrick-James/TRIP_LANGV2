@@ -205,6 +205,36 @@ export default function MusicSlide() {
   const [ready, setReady]         = useState(false);
   const [lightning, setLightning] = useState(false);
   const [isNight, setIsNight]     = useState(true);
+  const [needsTap, setNeedsTap]   = useState(false);
+
+  // Autoplay fallback: browsers block sound-on autoplay, so we start muted and
+  // unmute on the first tap / keypress.
+  const autoMutedRef   = useRef(false);
+  const autoTimerRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
+  }, []);
+
+  const unlockAudio = useCallback(() => {
+    if (!autoMutedRef.current) return;
+    autoMutedRef.current = false;
+    setNeedsTap(false);
+    const p = playerRef.current;
+    if (p) {
+      p.unMute?.();
+      p.setVolume?.(75);
+      const S = window.YT?.PlayerState;
+      const st = p.getPlayerState?.();
+      if (st !== S?.PLAYING && st !== S?.BUFFERING) p.playVideo?.();
+    }
+  }, []);
+
+  useEffect(() => {
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "touchstart", "keydown"];
+    const onGesture = () => unlockAudio();
+    events.forEach((ev) => window.addEventListener(ev, onGesture, { passive: true }));
+    return () => events.forEach((ev) => window.removeEventListener(ev, onGesture));
+  }, [unlockAudio]);
 
   // Lightning flashes come from the scene itself so the sky bolt, border glow and
   // waveform fire together instead of on an unrelated random timer.
@@ -254,6 +284,30 @@ export default function MusicSlide() {
           readyRef.current = true;
           setReady(true);
           reanchor(0);
+
+          // Try to start right away with sound; if the browser blocks it, retry muted
+          // and let the first gesture unmute.
+          p?.playVideo?.();
+          autoTimerRef.current = setTimeout(() => {
+            const q = playerRef.current;
+            if (!q) return;
+            const S = window.YT?.PlayerState;
+            const st = q.getPlayerState?.();
+            const t = q.getCurrentTime?.() ?? 0;
+            if (st === S?.PLAYING || st === S?.BUFFERING || (Number.isFinite(t) && t > 0.15)) return;
+            q.mute?.();
+            autoMutedRef.current = true;
+            q.playVideo?.();
+            // If even muted autoplay is blocked (e.g. strict mobile browsers), the
+            // hint button is also a gesture that starts playback with sound.
+            autoTimerRef.current = setTimeout(() => {
+              const r = playerRef.current;
+              if (!r) return;
+              const S2 = window.YT?.PlayerState;
+              const st2 = r.getPlayerState?.();
+              if (st2 !== S2?.PLAYING && st2 !== S2?.BUFFERING) setNeedsTap(true);
+            }, 700);
+          }, 800);
         },
         onStateChange: (e: YT.OnStateChangeEvent) => {
           const s = window.YT.PlayerState;
@@ -262,6 +316,7 @@ export default function MusicSlide() {
             if (typeof d === "number" && d > 0) { durationRef.current = d; setDuration(d); }
             setPlaying(true);
             reanchor(1);
+            if (autoMutedRef.current) setNeedsTap(true);
           } else if (e.data === s.PAUSED) {
             setPlaying(false);
             reanchor(0);
@@ -325,6 +380,7 @@ export default function MusicSlide() {
       setPlaying(false);
       reanchor(0);
     } else {
+      if (autoMutedRef.current) unlockAudio();
       p.playVideo();
       setPlaying(true);
     }
@@ -720,6 +776,23 @@ export default function MusicSlide() {
 
         </div>{/* end 3-col grid */}
       </div>
+
+      {needsTap && (
+        <button
+          type="button"
+          onClick={unlockAudio}
+          className="fixed left-1/2 -translate-x-1/2 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center gap-2 px-4 py-2.5 text-[10px] font-sans font-black tracking-[0.2em] uppercase"
+          style={{
+            background: "#D32F2F",
+            color: "#ffffff",
+            border: "2px solid #0D0D0D",
+            boxShadow: "4px 4px 0 0 #0D0D0D",
+          }}
+        >
+          <Volume2 size={14} />
+          Tap for sound
+        </button>
+      )}
     </section>
   );
 }
